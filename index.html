@@ -40,16 +40,16 @@ footer{text-align:center;color:#687181;font-size:12px;padding:20px}
 .status{margin-top:12px;font-size:13px;overflow-wrap:anywhere}
 .success{color:#71d69b}
 .error{color:#ff8585}
-#recaptcha-container{margin-top:12px;overflow:hidden}
+#recaptcha-container{margin-top:12px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 
-<!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
 
 <body>
+
 <header>
 <div class="logo">✦ FREEKAAM</div>
 <select id="lang" onchange="language()">
@@ -85,11 +85,14 @@ footer{text-align:center;color:#687181;font-size:12px;padding:20px}
 </div>
 
 <div class="card">
+
 <div id="loginForm">
 <h3>Mobile Number</h3>
-<p>Enter your Indian mobile number.</p>
+<p>Enter your 10 digit Indian mobile number.</p>
 <input type="tel" id="phone" placeholder="10 digit mobile number" maxlength="10" inputmode="numeric">
+
 <div id="recaptcha-container"></div>
+
 <button class="btn" id="sendOtpBtn" onclick="sendOTP()">Send OTP</button>
 
 <div id="otpArea" style="display:none;margin-top:20px">
@@ -106,31 +109,50 @@ footer{text-align:center;color:#687181;font-size:12px;padding:20px}
 <p>Your registered mobile number:</p>
 <p id="userPhone" class="gold" style="margin-top:10px"></p>
 <button class="btn" onclick="show('profile')">My Profile</button>
-<button class="btn" onclick="logout()" style="margin-left:5px">Logout</button>
+<button class="btn" onclick="logout()">Logout</button>
 </div>
+
 </div>
 </section>
 
 <section class="page" id="tasks">
-<div class="eyebrow">WORK OPPORTUNITIES</div><h1>Available Tasks</h1>
+<div class="eyebrow">WORK OPPORTUNITIES</div>
+<h1>Available Tasks</h1>
 <div class="card"><span class="tag">COMING SOON</span><h3>📋 Data Entry</h3><p>Verified data entry opportunities will appear here.</p></div>
 <div class="card"><span class="tag">COMING SOON</span><h3>✍️ Typing Work</h3><p>Genuine typing projects from clients.</p></div>
 <div class="card"><span class="tag">COMING SOON</span><h3>🎨 Design Work</h3><p>Graphic design and editing projects.</p></div>
 </section>
 
 <section class="page" id="refer">
-<div class="eyebrow">GROW TOGETHER</div><h1>Refer & Earn</h1>
-<div class="card"><div class="icon">🤝</div><h3>Invite Your Friends</h3><p>Eligible referral rewards will be credited after verification and applicable conditions.</p><p class="gold">Referral system coming soon</p></div>
+<div class="eyebrow">GROW TOGETHER</div>
+<h1>Refer & Earn</h1>
+<div class="card">
+<div class="icon">🤝</div>
+<h3>Invite Your Friends</h3>
+<p>Eligible referral rewards will be credited after verification and applicable conditions.</p>
+<p class="gold">Referral system coming soon</p>
+</div>
 </section>
 
 <section class="page" id="wallet">
-<div class="eyebrow">YOUR FINANCES</div><h1>My Wallet</h1>
-<div class="card"><p>Available Balance (Demo)</p><div class="balance">₹0.00</div><span class="tag">DEMO ACCOUNT</span></div>
-<div class="card"><h3>Withdraw Money</h3><input placeholder="UPI ID (Demo)" disabled><button class="btn" disabled>Request Withdrawal</button><p>Withdrawal activates after secure wallet integration.</p></div>
+<div class="eyebrow">YOUR FINANCES</div>
+<h1>My Wallet</h1>
+<div class="card">
+<p>Available Balance (Demo)</p>
+<div class="balance">₹0.00</div>
+<span class="tag">DEMO ACCOUNT</span>
+</div>
+<div class="card">
+<h3>Withdraw Money</h3>
+<input placeholder="UPI ID (Demo)" disabled>
+<button class="btn" disabled>Request Withdrawal</button>
+<p>Withdrawal activates after secure wallet integration.</p>
+</div>
 </section>
 
 <section class="page" id="profile">
-<div class="eyebrow">ACCOUNT SETTINGS</div><h1>My Profile</h1>
+<div class="eyebrow">ACCOUNT SETTINGS</div>
+<h1>My Profile</h1>
 <div class="card">
 <div class="icon">👤</div>
 <h3>FreeKaam Member</h3>
@@ -148,6 +170,7 @@ footer{text-align:center;color:#687181;font-size:12px;padding:20px}
 </section>
 
 <footer>© 2026 FreeKaam. All rights reserved.</footer>
+
 </main>
 
 <nav>
@@ -159,7 +182,8 @@ footer{text-align:center;color:#687181;font-size:12px;padding:20px}
 </nav>
 
 <script>
-// Firebase configuration
+
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
 apiKey: "AIzaSyCvcesEDa9rfWo_KzIZrzVECxWCx_zqugQ",
 authDomain: "freekaam-28c66.firebaseapp.com",
@@ -175,35 +199,49 @@ const auth = firebase.auth();
 let confirmationResult = null;
 let recaptchaVerifier = null;
 
+// PAGE NAVIGATION
 function show(id,btn){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
+
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-if(btn) btn.classList.add('active');
-else document.querySelectorAll('nav button')[0].classList.add('active');
+
+if(btn){
+btn.classList.add('active');
+}else{
+document.querySelectorAll('nav button')[0].classList.add('active');
+}
 window.scrollTo(0,0);
 }
 
+// LOGIN MESSAGE
 function message(text,type){
 const el=document.getElementById('loginMessage');
 el.textContent=text;
 el.className='status '+(type||'');
 }
 
-function setupRecaptcha(){
+// RECAPTCHA SETUP
+async function setupRecaptcha(){
+
 if(recaptchaVerifier){
 try{recaptchaVerifier.clear();}catch(e){}
 recaptchaVerifier=null;
 }
+
 recaptchaVerifier=new firebase.auth.RecaptchaVerifier(
 'recaptcha-container',
 {size:'normal'},
 auth
 );
-return recaptchaVerifier.render();
+
+await recaptchaVerifier.render();
+return recaptchaVerifier;
 }
 
+// SEND OTP
 async function sendOTP(){
+
 const phone=document.getElementById('phone').value.trim();
 const btn=document.getElementById('sendOtpBtn');
 
@@ -216,25 +254,40 @@ btn.disabled=true;
 message('Preparing security verification...');
 
 try{
-await setupRecaptcha();
-message('Please complete the reCAPTCHA verification.','');
-const appVerifier=recaptchaVerifier;
-confirmationResult=await auth.signInWithPhoneNumber('+91'+phone,appVerifier);
+
+const verifier=await setupRecaptcha();
+
+message('Complete the reCAPTCHA verification.');
+
+confirmationResult=await auth.signInWithPhoneNumber(
+'+91'+phone,
+verifier
+);
+
 document.getElementById('otpArea').style.display='block';
+
 message('OTP sent successfully. Check your SMS.','success');
+
 }catch(error){
+
 console.error(error);
 message('OTP error: '+(error.message||error.code),'error');
+
 if(recaptchaVerifier){
 try{recaptchaVerifier.clear();}catch(e){}
 recaptchaVerifier=null;
 }
-}else{
+
+}finally{
+
 btn.disabled=false;
+
 }
 }
 
+// VERIFY OTP
 async function verifyOTP(){
+
 const code=document.getElementById('otp').value.trim();
 const btn=document.getElementById('verifyBtn');
 
@@ -242,6 +295,7 @@ if(!/^\d{6}$/.test(code)){
 message('Enter the 6 digit OTP.','error');
 return;
 }
+
 if(!confirmationResult){
 message('Please request an OTP first.','error');
 return;
@@ -251,17 +305,25 @@ btn.disabled=true;
 message('Verifying OTP...');
 
 try{
+
 await confirmationResult.confirm(code);
 message('Login successful!','success');
+
 }catch(error){
+
 console.error(error);
 message('OTP verification failed: '+(error.message||error.code),'error');
+
 }finally{
+
 btn.disabled=false;
+
 }
 }
 
+// AUTHENTICATION STATE
 auth.onAuthStateChanged(user=>{
+
 const loginForm=document.getElementById('loginForm');
 const loggedInBox=document.getElementById('loggedInBox');
 const profilePhone=document.getElementById('profilePhone');
@@ -270,30 +332,42 @@ const loginBtn=document.getElementById('profileLoginBtn');
 const logoutBtn=document.getElementById('profileLogoutBtn');
 
 if(user){
+
 loginForm.style.display='none';
 loggedInBox.style.display='block';
+
 userPhone.textContent=user.phoneNumber||'Verified user';
 profilePhone.textContent='Logged in: '+(user.phoneNumber||'Verified user');
+
 loginBtn.style.display='none';
 logoutBtn.style.display='inline-block';
+
 }else{
+
 loginForm.style.display='block';
 loggedInBox.style.display='none';
+
 profilePhone.textContent='Please login to view your profile.';
 loginBtn.style.display='inline-block';
 logoutBtn.style.display='none';
+
 }
+
 });
 
+// LOGOUT
 async function logout(){
+
 try{
 await auth.signOut();
 show('home');
 }catch(error){
 alert('Logout error: '+error.message);
 }
+
 }
 
+// LANGUAGE
 const words={
 en:["Work Smart. Earn Fair.","Discover genuine work opportunities and build your income with FreeKaam."],
 gu:["સમજદારીથી કામ કરો. યોગ્ય કમાણી કરો.","FreeKaam સાથે સાચા કામની તકો શોધો અને કમાણી કરો."],
@@ -301,10 +375,14 @@ hi:["समझदारी से काम करें। सही कमा�
 };
 
 function language(){
+
 let t=words[document.getElementById('lang').value];
+
 document.getElementById('welcome').textContent=t[0];
 document.getElementById('intro').textContent=t[1];
+
 }
+
 </script>
 </body>
 </html>
